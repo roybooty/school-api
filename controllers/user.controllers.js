@@ -159,3 +159,30 @@ export const DeleteUser = async (req, res, next) => {
         next(err)
     }
 }
+
+
+export const UpdateUser = async (req, res, next) => {
+    try {
+        const user = await User.findById(req.params.id)
+        if(!user){
+            const err = new Error('User not found');
+            err.statusCode = 404;
+            throw err
+        }
+
+        await User.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+
+        res.status(200).json({
+            success: true,
+            message: "User updated successfully",
+        })
+
+    } catch (err) {
+        console.log(err);
+        res.status(err.statusCode || 500).json({
+            success: false,
+            message: `error is ${err}`
+        })
+        next(err)
+    }
+}
