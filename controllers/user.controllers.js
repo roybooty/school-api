@@ -130,3 +130,32 @@ export const getSingleUser = async (req, res, next) => {
         next(err)
     }
 }
+
+
+export const DeleteUser = async (req, res, next) => {
+    try {
+
+        const user = await User.findById(req.params.id);
+
+        if(!user){
+            const err = new Error('User not found');
+            err.statusCode = 404;
+            throw err
+        }
+
+        await User.findByIdAndDelete(req.params.id);
+
+        res.status(200).json({
+            success: true,
+            message: "User deleted successfully",
+        })
+
+    }catch (err) {
+        console.log(err);
+        res.status(err.statusCode || 500).json({
+            success: false,
+            message: `error is ${err}`
+        })
+        next(err)
+    }
+}
